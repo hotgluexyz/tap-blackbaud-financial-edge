@@ -1,6 +1,7 @@
 """SKY API OAuth, without logging rotating credentials."""
 
 import json
+import os
 
 import requests
 from hotglue_etl_exceptions import InvalidCredentialsError
@@ -45,5 +46,9 @@ class BlackbaudFinancialEdgeAuthenticator(OAuthAuthenticator):
         if data.get("refresh_token"):
             self._tap._config["refresh_token"] = data["refresh_token"]
         if self._tap.config_file is not None:
-            with open(self._tap.config_file, "w") as config_file:
+            # Write then rename, so a failed write never loses the rotated token.
+            tmp_path = f"{self._tap.config_file}.tmp"
+            fd = os.open(tmp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w") as config_file:
                 json.dump(self._tap._config, config_file, indent=2)
+            os.replace(tmp_path, self._tap.config_file)

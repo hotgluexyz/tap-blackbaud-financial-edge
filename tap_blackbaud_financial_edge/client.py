@@ -60,9 +60,12 @@ class BlackbaudFinancialEdgeStream(RESTStream):
                     try:
                         delay = float(retry_after)
                     except ValueError:
-                        delay = (
-                            parsedate_to_datetime(retry_after) - datetime.now(timezone.utc)
-                        ).total_seconds()
+                        try:
+                            delay = (
+                                parsedate_to_datetime(retry_after) - datetime.now(timezone.utc)
+                            ).total_seconds()
+                        except (TypeError, ValueError):
+                            pass  # Unparseable or naive date: keep the default backoff.
                 if delay <= 300:
                     time.sleep(max(0, delay))
                     continue

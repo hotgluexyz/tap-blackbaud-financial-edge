@@ -28,6 +28,7 @@ Requests retry 429 and 5xx responses up to five times, honouring `Retry-After`.
 | `client_id` | yes* | | SKY application ID. |
 | `client_secret` | yes* | | SKY application secret. Sensitive. |
 | `refresh_token` | yes* | | OAuth refresh token for the connected environment. Sensitive. |
+| `redirect_uri` | no | | OAuth redirect URI from the connect flow. Not used by token refresh. |
 | `access_token` | no | | Current access token, used until `expires_in`. Sensitive. |
 | `expires_in` | no | | Access token expiry as a Unix timestamp. |
 | `_refresh_token_via_hg_api` | no | `true` | Refresh through Hotglue's access-token API. Set `false` for standalone runs. |
@@ -60,6 +61,9 @@ uv venv --python 3.10 --seed .venv
 uv pip install --python .venv/bin/python -e .
 mkdir -p .secrets && cd .secrets
 ../.venv/bin/tap-blackbaud-financial-edge --config config.json --discover > catalog.json
+# Select streams interactively (or set "selected": true in each stream's root metadata)
+../.venv/bin/pip install https://github.com/hotgluexyz/singer-discover/archive/master.zip
+../.venv/bin/singer-discover --input catalog.json --output catalog-selected.json
 ../.venv/bin/tap-blackbaud-financial-edge --config config.json --catalog catalog-selected.json > data.singer
 ```
 

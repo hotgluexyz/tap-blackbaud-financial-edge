@@ -47,7 +47,7 @@ Before making changes, ensure you understand these Singer concepts:
 2. Set **`primary_keys`** and **`replication_key`** (use `None` if not incremental).
 3. Set **`name`** and **`path`** (relative to `url_base` in `client.py`).
 4. Define **`schema`** with `th.PropertiesList` / `th.Property` (same style as the generated streams).
-5. Add the class to **`STREAM_TYPES`** in `tap.py` and to the **`from tap_blackbaud_financial_edge.streams import (...)`** block (Cookiecutter pre-fills both from **`stream_names`**).
+5. Add the class to **`STREAM_TYPES`** at the bottom of `streams.py`; `tap.py` discovers every stream in that list.
 
 Example (aligned with `streams.py`):
 
@@ -72,7 +72,7 @@ class MyNewStream(BlackbaudFinancialEdgeStream):
 
 #### Briefing an AI agent with `curl` and a sample response
 
-To get a useful update to **`streams.py`**, **`client.py`** (pagination / JSON paths), and—if it is a **new** stream—**`tap.py`** (`STREAM_TYPES` + import), send a message shaped roughly like this:
+To get a useful update to **`streams.py`**, **`client.py`** (pagination / JSON paths), and—if it is a **new** stream—**`STREAM_TYPES`** in `streams.py`, send a message shaped roughly like this:
 
 1. **Goal**: e.g. “Add stream `payouts`” or “Fix schema + pagination on `FinancialTransactionsStream`.”
 2. **Request**: Paste the **`curl`** (or HTTP method + path + query) you use. **Redact** tokens, keys, and cookies; placeholders like `REDACTED` are fine.
@@ -81,7 +81,7 @@ To get a useful update to **`streams.py`**, **`client.py`** (pagination / JSON p
 5. **Incremental sync**: Which field should be the **replication key** (if any), and which field(s) are **primary keys**—or say “full table” if not incremental.
 6. **Optional**: Auth quirks (special headers, required query params) if they affect this endpoint.
 
-The agent should align **`name`**, **`path`** (or **`query`** for GraphQL), **`schema`**, **`records_jsonpath`** / **`get_next_page_token()`** in **`tap_blackbaud_financial_edge/client.py`** when needed, and **`STREAM_TYPES`** + imports in **`tap.py`** for new streams. See **Handling Pagination** and **Adding a New Stream** above.
+The agent should align **`name`**, **`path`** (or **`query`** for GraphQL), **`schema`**, **`records_jsonpath`** / **`get_next_page_token()`** in **`tap_blackbaud_financial_edge/client.py`** when needed, and **`STREAM_TYPES`** in **`streams.py`** for new streams. See **Handling Pagination** and **Adding a New Stream** above.
 
 #### Modifying Authentication
 
@@ -367,10 +367,8 @@ When upgrading the `hotglue-singer-sdk` dependency in `pyproject.toml`, follow t
 2. **Update the dependency** in `pyproject.toml`:
 
    ```toml
-   [project]
-   dependencies = [
-       "hotglue-singer-sdk~=X.Y",  # Bump to the new version
-   ]
+   [tool.poetry.dependencies]
+   hotglue-singer-sdk = "X.Y.Z"  # Bump the existing pin
    ```
 
 3. **Reinstall in your virtualenv** and run the full test suite:

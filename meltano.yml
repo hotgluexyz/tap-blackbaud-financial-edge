@@ -1,0 +1,54 @@
+send_anonymous_usage_stats: true
+project_id: "tap-blackbaud-financial-edge"
+default_environment: test
+requires_meltano: ">=4.0"
+environments:
+- name: test
+plugins:
+  extractors:
+  - name: "tap-blackbaud-financial-edge"
+    namespace: "tap_blackbaud_financial_edge"
+    pip_url: -e .
+    capabilities:
+    - state
+    - catalog
+    - discover
+    - about
+    - stream-maps
+    - structured-logging
+
+    settings:
+    - name: subscription_key
+      label: Subscription Key
+      sensitive: true
+    - name: client_id
+      label: Client ID
+    - name: client_secret
+      label: Client Secret
+      sensitive: true
+    - name: refresh_token
+      label: Refresh Token
+      sensitive: true
+    - name: access_token
+      label: Access Token
+      sensitive: true
+    - name: expires_in
+      kind: integer
+      label: Access Token Expiry
+    - name: _refresh_token_via_hg_api
+      kind: boolean
+      label: Refresh Via Hotglue API
+    - name: start_date
+      kind: date_iso8601
+      label: Start Date
+    - name: page_size
+      kind: integer
+      label: Page Size
+
+    settings_group_validation:
+    - [subscription_key]
+
+  loaders:
+  - name: target-jsonl
+    variant: andyh1203
+    pip_url: target-jsonl
